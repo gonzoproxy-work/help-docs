@@ -260,6 +260,16 @@ POST /list-sub-accounts
 {}
 ```
 
+#### Parameters
+
+Sent in the JSON request body.
+
+| Field     | Type     | Required | Description                                                               |
+| --------- | -------- | -------- | ------------------------------------------------------------------------- |
+| `product` | `string` | No       | `residential`, `mobile` or `server_dynamic`. Default: `residential` |
+
+The list is returned for one product. A sub-account has its own `proxy_login` and `proxy_password` for each product; `sub_account_id` and `api_key` are the same for all its products.
+
 #### Curl
 
 ```bash
@@ -281,7 +291,10 @@ curl -sS -X POST "https://api.gonzoproxy.app/functions/v1/list-sub-accounts" \
         "sub_account_name": "Team 1",
         "is_active": true,
         "traffic_remaining": 2000000000,
-        "traffic_total": 2000000000
+        "traffic_total": 2000000000,
+        "sub_account_id": "7f1c2b9e-0000-4000-8000-000000000001",
+        "api_key": "sub-api-key",
+        "proxy_password": "sub-proxy-password"
       }
     ]
   }
@@ -290,13 +303,33 @@ curl -sS -X POST "https://api.gonzoproxy.app/functions/v1/list-sub-accounts" \
 
 #### Response fields
 
-| Field               | Type             | Description                       |
-| ------------------- | ---------------- | --------------------------------- |
-| `proxy_login`       | `string \| null` | Sub-account proxy login           |
-| `sub_account_name`  | `string \| null` | Sub-account name                  |
-| `is_active`         | `boolean`        | Whether the sub-account is active |
-| `traffic_remaining` | `number`         | Remaining traffic in bytes        |
-| `traffic_total`     | `number \| null` | Total traffic limit in bytes      |
+| Field               | Type             | Description                                                                      |
+| ------------------- | ---------------- | -------------------------------------------------------------------------------- |
+| `proxy_login`       | `string \| null` | Sub-account proxy login                                                          |
+| `sub_account_name`  | `string \| null` | Sub-account name                                                                 |
+| `is_active`         | `boolean`        | Whether the sub-account is active                                                |
+| `traffic_remaining` | `number`         | Remaining traffic in bytes                                                       |
+| `traffic_total`     | `number \| null` | Total traffic limit in bytes                                                     |
+| `sub_account_id`    | `string \| null` | Sub-account ID. `null` if the sub-account was not created through the API        |
+| `api_key`           | `string`         | Sub-account API key                                                              |
+| `proxy_password`    | `string`         | Sub-account proxy password. Empty string `""` while the sub-account is being set up |
+
+#### Proxies for a sub-account
+
+Use the sub-account's `api_key` from this response with `POST /generate` (section A.1, base URL `https://api.gonzoproxy.app/functions/v1/proxy-api`). Pass it in `x-api-key` and send the same `product`. The proxies use the sub-account's login and password, and the sub-account's own traffic balance is checked.
+
+```bash
+curl -sS -X POST "https://api.gonzoproxy.app/functions/v1/proxy-api/generate" \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: <sub_account_api_key>" \
+  -d '{
+    "product": "residential",
+    "country": "US",
+    "count": 10
+  }'
+```
+
+If the sub-account has no traffic left, the response is `402` with `"code": "balance_exhausted"`. The main account adds traffic through `sub-account-adjust` (`set_traffic`, section B.4.1), using the main account's API key.
 
 ### B.3 Sub-account traffic statistics
 
@@ -441,6 +474,8 @@ curl -sS -X POST "https://api.gonzoproxy.app/functions/v1/sub-account-adjust" \
 
 When deactivated, the sub-account's remaining traffic is returned to the main account.
 
+After deactivation, the sub-account's proxies stop working in approximately 1–2 minutes. Its proxy login and password remain unchanged and work again after reactivation.
+
 ```json
 {
   "proxy_login": "GonzoLoginTest",
@@ -528,8 +563,10 @@ Error format:
 | `400` | `operation must be set_traffic, activate, or deactivate` | Invalid operation                                                     |
 | `400` | `target_traffic_bytes is required`                       | `target_traffic_bytes` not provided for `set_traffic`                 |
 | `401` | `Missing x-api-key header`                               | API key not provided                                                  |
+| `401` | `missing_x_api_key`                                      | `list-sub-accounts`: missing `x-api-key` header                       |
 | `403` | `Forbidden`                                              | Sub-account does not belong to your account                           |
-| `404` | `parent_not_found`                                       | API key not found                                                     |
+| `403` | `invalid_or_inactive_api_key`                            | `list-sub-accounts`: key of an inactive parent account, or a sub-account's own key |
+| `404` | `parent_not_found`                                       | API key not found (incl. `list-sub-accounts`) |
 | `404` | `sub_account_not_found`                                  | Sub-account not found                                                 |
 | `409` | `sub_inactive`                                           | Cannot change traffic on a disabled sub-account. Run `activate` first |
 | `409` | `insufficient_parent_traffic`                            | Insufficient traffic on the main account                              |

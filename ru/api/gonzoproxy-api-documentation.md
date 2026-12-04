@@ -260,6 +260,16 @@ POST /list-sub-accounts
 {}
 ```
 
+#### Параметры
+
+Передаются в JSON-теле запроса.
+
+| Поле      | Тип      | Обяз. | Описание                                                                   |
+| --------- | -------- | ----- | -------------------------------------------------------------------------- |
+| `product` | `string` | Нет   | `residential`, `mobile` или `server_dynamic`. По умолчанию: `residential` |
+
+Список отдаётся по одному продукту. У сабаккаунта свой `proxy_login` и `proxy_password` на каждый продукт; `sub_account_id` и `api_key` у всех его продуктов общие.
+
 #### Curl
 
 ```bash
@@ -281,7 +291,10 @@ curl -sS -X POST "https://api.gonzoproxy.app/functions/v1/list-sub-accounts" \
         "sub_account_name": "Team 1",
         "is_active": true,
         "traffic_remaining": 2000000000,
-        "traffic_total": 2000000000
+        "traffic_total": 2000000000,
+        "sub_account_id": "7f1c2b9e-0000-4000-8000-000000000001",
+        "api_key": "sub-api-key",
+        "proxy_password": "sub-proxy-password"
       }
     ]
   }
@@ -290,13 +303,33 @@ curl -sS -X POST "https://api.gonzoproxy.app/functions/v1/list-sub-accounts" \
 
 #### Поля ответа
 
-| Поле                | Тип              | Описание                     |
-| ------------------- | ---------------- | ---------------------------- |
-| `proxy_login`       | `string \| null` | Логин прокси сабаккаунта     |
-| `sub_account_name`  | `string \| null` | Название сабаккаунта         |
-| `is_active`         | `boolean`        | Активен ли сабаккаунт        |
-| `traffic_remaining` | `number`         | Остаток трафика в байтах     |
-| `traffic_total`     | `number \| null` | Общий лимит трафика в байтах |
+| Поле                | Тип              | Описание                                                                 |
+| ------------------- | ---------------- | ------------------------------------------------------------------------ |
+| `proxy_login`       | `string \| null` | Логин прокси сабаккаунта                                                 |
+| `sub_account_name`  | `string \| null` | Название сабаккаунта                                                     |
+| `is_active`         | `boolean`        | Активен ли сабаккаунт                                                    |
+| `traffic_remaining` | `number`         | Остаток трафика в байтах                                                 |
+| `traffic_total`     | `number \| null` | Общий лимит трафика в байтах                                             |
+| `sub_account_id`    | `string \| null` | ID сабаккаунта. `null`, если сабаккаунт создан не через API              |
+| `api_key`           | `string`         | API-ключ сабаккаунта                                                     |
+| `proxy_password`    | `string`         | Пароль прокси сабаккаунта. Пустая строка `""`, пока сабаккаунт создаётся |
+
+#### Прокси для сабаккаунта
+
+Используйте `api_key` сабаккаунта из этого ответа в `POST /generate` (раздел A.1, базовый URL `https://api.gonzoproxy.app/functions/v1/proxy-api`). Передайте его в `x-api-key` и укажите тот же `product`. В прокси подставляются логин и пароль сабаккаунта, а проверяется остаток трафика самого сабаккаунта.
+
+```bash
+curl -sS -X POST "https://api.gonzoproxy.app/functions/v1/proxy-api/generate" \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: <api_ключ_сабаккаунта>" \
+  -d '{
+    "product": "residential",
+    "country": "US",
+    "count": 10
+  }'
+```
+
+Если у сабаккаунта закончился трафик, ответ — `402` с `"code": "balance_exhausted"`. Основной аккаунт добавляет трафик через `sub-account-adjust` (`set_traffic`, раздел B.4.1), используя API-ключ основного аккаунта.
 
 ### B.3 Статистика трафика сабаккаунта
 
@@ -441,6 +474,8 @@ curl -sS -X POST "https://api.gonzoproxy.app/functions/v1/sub-account-adjust" \
 
 При деактивации остаток трафика сабаккаунта возвращается на основной аккаунт.
 
+После деактивации прокси сабаккаунта перестают работать примерно через 1–2 минуты. Логин и пароль прокси не меняются и снова работают после повторной активации.
+
 ```json
 {
   "proxy_login": "GonzoLoginTest",
@@ -528,8 +563,10 @@ curl -sS -X POST "https://api.gonzoproxy.app/functions/v1/sub-account-adjust" \
 | `400` | `operation must be set_traffic, activate, or deactivate` | Некорректная операция                                                         |
 | `400` | `target_traffic_bytes is required`                       | Для `set_traffic` не передан `target_traffic_bytes`                           |
 | `401` | `Missing x-api-key header`                               | Не передан API-ключ                                                           |
+| `401` | `missing_x_api_key`                                      | `list-sub-accounts`: отсутствует заголовок `x-api-key`                        |
 | `403` | `Forbidden`                                              | Сабаккаунт не принадлежит вашему аккаунту                                     |
-| `404` | `parent_not_found`                                       | API-ключ не найден                                                            |
+| `403` | `invalid_or_inactive_api_key`                            | `list-sub-accounts`: ключ неактивного основного аккаунта или ключ самого сабаккаунта |
+| `404` | `parent_not_found`                                       | API-ключ не найден (в том числе в `list-sub-accounts`) |
 | `404` | `sub_account_not_found`                                  | Сабаккаунт не найден                                                          |
 | `409` | `sub_inactive`                                           | Нельзя изменить трафик отключенного сабаккаунта. Сначала выполните `activate` |
 | `409` | `insufficient_parent_traffic`                            | Недостаточно трафика на основном аккаунте                                     |
