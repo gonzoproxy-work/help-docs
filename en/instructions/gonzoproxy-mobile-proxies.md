@@ -28,7 +28,7 @@ Paste the connection string into the proxy field of the tool you work in. The to
 
 The country selector of the mobile pool listed 134 countries when we read the dashboard on 14 September 2026. That is a count of countries in the selector, not a count of addresses.
 
-Besides the country you can pick a region and an operator; the choice is written into the connection string. The mobile pool has no city selection.
+Besides the country you can pick a region and an operator; the choice is written into the connection string. You can also pick a city in the **City** field, but whether a specific city is available depends on the list of options.
 
 ***
 
@@ -37,7 +37,7 @@ Besides the country you can pick a region and an operator; the choice is written
 Two modes are available:
 
 * **A new IP for every request**: the address changes on each request
-* **Sticky session**: the address is held for the length of the session, which can be set up to 7 days
+* **Sticky session**: the address is held for the length of the session, which can be set up to 72 hours
 
 This is what we measured on our own account on 14 September 2026. Over a horizon of 84 minutes, 51 sessions out of 90 kept the same IP, which is 56.7%, with a confidence interval of 46.4% to 66.4%. Half of the losses happened inside the first 35 minutes. Taken on its own the mobile pool gave 53.3%, but the per pool intervals overlap, so we do not claim that any pool holds an address better than another.
 

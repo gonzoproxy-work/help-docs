@@ -60,7 +60,6 @@ In the **Actions** column next to each sub-account, the following options are av
 
 * Deactivate the account
 * Change the name of the sub-account
-* Change the email address
 * Modify the traffic limit
 
 <figure><img src=".gitbook/assets/2.jpg" alt=""><figcaption></figcaption></figure>
@@ -69,7 +68,7 @@ In the **Actions** column next to each sub-account, the following options are av
 
 * **Deactivation** instantly stops the account and all proxies running on it. This is the first step when offboarding a team member: the employee loses access immediately.<br>
 * Changing the sub-account name allows you to rename the account at any time for easier management and identification within the team.<br>
-* **Change Email** allows you to assign a new email address to a sub-account. Once updated, the owner of the specified email address will be able to use it to sign in to that sub-account.<br>
+* The sub-account **email** cannot be changed: it is read-only in the edit form.<br>
 * **Editing the limit** allows you to increase or decrease the GB on a specific sub-account at any time. This is how a team lead manually reclaims unused traffic from an offboarded employee: set the limit to zero, then redistribute the freed-up GB to other team members.
 
 

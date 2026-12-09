@@ -18,8 +18,9 @@ You **pay only for traffic**, not for the number of proxies created.
 
 ```
 • Start        2 GB       $13       ($6.50 / GB)
-• Specialist   25 GB      $137      ($5.50 / GB)
+• Specialist   25 GB      $137.50   ($5.50 / GB)
 • Team Lead    50 GB      $225      ($4.50 / GB)
+•              250 GB     $800      ($3.20 / GB)
 • Team         500 GB     $1375     ($2.75 / GB)
 • Enterprise   1 TB                 ($2.50 / GB)
 ```
