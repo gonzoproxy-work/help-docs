@@ -85,7 +85,7 @@ Open your [GonzoProxy](https://gonzoproxy.com/?utm_source=gitbook\&utm_medium=an
 
 * **Country**: the country of the exit IP. If you need more precision, add a region and a city. Pick the ISP last, and if the result comes back empty, simply remove it.
 * **Rotation**: choose **Sticky**. A browser profile needs the same address for as long as it works.
-* **Limit Session**: how long the address stays assigned to you, up to 7 days. 72 hours suits a permanent account.
+* **Limit Session**: how long the address stays assigned to you, up to 72 hours. The maximum, 72 hours, suits a permanent account.
 * **Protocol**: HTTP, HTTPS or SOCKS5. The port is the same for all of them, 10000.
 
 The generator builds the string. Add the protocol in front of it:

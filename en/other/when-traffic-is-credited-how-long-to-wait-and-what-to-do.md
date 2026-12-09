@@ -20,7 +20,7 @@ It is better to send the hash as text rather than as a screenshot, as it is easi
 
 ### Where to Find the Transaction Hash
 
-The hash, also known as the TXID, is in the transfer details. Open the transaction history in the wallet or exchange you paid from, find the transfer, and copy the whole hash. If you can't find it, we have a detailed guide:[ what a transaction hash is and where to find it](https://help.gonzoproxy.com/ru/kak-naiti-hash-tranzakcii-i-kakie-byvayut-seti-kriptovalyut).
+The hash, also known as the TXID, is in the transfer details. Open the transaction history in the wallet or exchange you paid from, find the transfer, and copy the whole hash. If you can't find it, we have a detailed guide:[ what a transaction hash is and where to find it](https://help.gonzoproxy.com/how-to-find-a-transaction-hash-and-what-are-cryptocurrency-networks).
 
 ### What Not to Do
 

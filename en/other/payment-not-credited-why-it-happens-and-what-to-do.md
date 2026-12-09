@@ -24,7 +24,7 @@ Tell us that more than 20 minutes have passed since the first confirmation and t
 
 ### Where to Find the TXID
 
-You can copy the TXID from the wallet or exchange you sent the payment from: it is in the transaction details in your transfer history. Step-by-step guide:[ What Is a Transaction Hash and Where to Find It](https://help.gonzoproxy.com/ru/kak-naiti-hash-tranzakcii-i-kakie-byvayut-seti-kriptovalyut).
+You can copy the TXID from the wallet or exchange you sent the payment from: it is in the transaction details in your transfer history. Step-by-step guide:[ What Is a Transaction Hash and Where to Find It](https://help.gonzoproxy.com/how-to-find-a-transaction-hash-and-what-are-cryptocurrency-networks).
 
 ### How to Get This Resolved Faster
 
