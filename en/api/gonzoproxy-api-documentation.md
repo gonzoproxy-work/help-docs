@@ -141,6 +141,104 @@ Example response:
 }
 ```
 
+### A.3 Account balance
+
+**Method:** `GET` **Path:** `/balance`
+
+Returns, in one request, the remaining traffic for each product and the money balance of the account the API key belongs to. No parameters are needed.
+
+#### Curl
+
+```bash
+curl -sS "https://api.gonzoproxy.app/functions/v1/proxy-api/balance" \
+  -H "x-api-key: <your_api_key>"
+```
+
+#### Response
+
+```json
+{
+  "products": {
+    "residential": {
+      "traffic_remaining": 1875000000,
+      "traffic_remaining_gb": 1.88,
+      "traffic_total": 5000000000,
+      "traffic_total_gb": 5,
+      "traffic_used_day": 125000000,
+      "traffic_used_7d": 870000000,
+      "traffic_used_month": 3100000000,
+      "traffic_used_total": 3125000000,
+      "status": "ok"
+    },
+    "mobile": {
+      "traffic_remaining": 200000000,
+      "traffic_remaining_gb": 0.2,
+      "traffic_total": 2000000000,
+      "traffic_total_gb": 2,
+      "traffic_used_day": 0,
+      "traffic_used_7d": 300000000,
+      "traffic_used_month": 1800000000,
+      "traffic_used_total": 1800000000,
+      "status": "low"
+    },
+    "server_dynamic": {
+      "traffic_remaining": 0,
+      "traffic_remaining_gb": 0,
+      "traffic_total": 1000000000,
+      "traffic_total_gb": 1,
+      "traffic_used_day": 0,
+      "traffic_used_7d": 0,
+      "traffic_used_month": 1000000000,
+      "traffic_used_total": 1000000000,
+      "status": "exhausted"
+    }
+  },
+  "wallet": {
+    "balance": 12.5,
+    "currency": "USD"
+  },
+  "as_of": "2026-12-30T12:00:00.000Z"
+}
+```
+
+Products in `products`: `residential`, `mobile`, and `server_dynamic` (datacenter).
+
+#### Product fields
+
+| Field                  | Type     | Description                                      |
+| ---------------------- | -------- | ------------------------------------------------ |
+| `traffic_remaining`    | `number` | Remaining traffic in bytes                       |
+| `traffic_remaining_gb` | `number` | Remaining traffic in GB, rounded to two decimals |
+| `traffic_total`        | `number` | Total traffic in bytes                           |
+| `traffic_total_gb`     | `number` | Total traffic in GB, rounded to two decimals     |
+| `traffic_used_day`     | `number` | Traffic used in a day, in bytes                  |
+| `traffic_used_7d`      | `number` | Traffic used in 7 days, in bytes                 |
+| `traffic_used_month`   | `number` | Traffic used in a month, in bytes                |
+| `traffic_used_total`   | `number` | Traffic used all time, in bytes                  |
+| `status`               | `string` | Traffic status: `ok`, `low`, or `exhausted`      |
+
+#### Statuses
+
+| Status      | Description                              |
+| ----------- | ---------------------------------------- |
+| `ok`        | Enough traffic                           |
+| `low`       | 20% of the total traffic or less remains |
+| `exhausted` | No traffic left                          |
+
+#### Other fields
+
+| Field             | Type     | Description                  |
+| ----------------- | -------- | ---------------------------- |
+| `wallet.balance`  | `number` | Money balance of the account |
+| `wallet.currency` | `string` | Balance currency: `USD`      |
+| `as_of`           | `string` | Response time in UTC         |
+
+#### Important
+
+* Used traffic is deducted from the balance with a delay of a few minutes.
+* Limit: 100 requests per minute per API key. Above it, the API responds with HTTP 429.
+* Sub-accounts are not included. Use `POST /list-sub-accounts` (section B.2) to get their remaining traffic.
+
 ***
 
 ## B. Sub-account management
