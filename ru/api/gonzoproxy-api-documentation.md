@@ -141,6 +141,104 @@ API позволяет получать доступные страны, рег�
 }
 ```
 
+### A.3 Баланс аккаунта
+
+**Метод:** `GET` **Путь:** `/balance`
+
+Возвращает одним запросом остаток трафика по каждому продукту и денежный баланс аккаунта, которому принадлежит API-ключ. Параметры не нужны.
+
+#### Curl
+
+```bash
+curl -sS "https://api.gonzoproxy.app/functions/v1/proxy-api/balance" \
+  -H "x-api-key: <ваш_api_ключ>"
+```
+
+#### Ответ
+
+```json
+{
+  "products": {
+    "residential": {
+      "traffic_remaining": 1875000000,
+      "traffic_remaining_gb": 1.88,
+      "traffic_total": 5000000000,
+      "traffic_total_gb": 5,
+      "traffic_used_day": 125000000,
+      "traffic_used_7d": 870000000,
+      "traffic_used_month": 3100000000,
+      "traffic_used_total": 3125000000,
+      "status": "ok"
+    },
+    "mobile": {
+      "traffic_remaining": 200000000,
+      "traffic_remaining_gb": 0.2,
+      "traffic_total": 2000000000,
+      "traffic_total_gb": 2,
+      "traffic_used_day": 0,
+      "traffic_used_7d": 300000000,
+      "traffic_used_month": 1800000000,
+      "traffic_used_total": 1800000000,
+      "status": "low"
+    },
+    "server_dynamic": {
+      "traffic_remaining": 0,
+      "traffic_remaining_gb": 0,
+      "traffic_total": 1000000000,
+      "traffic_total_gb": 1,
+      "traffic_used_day": 0,
+      "traffic_used_7d": 0,
+      "traffic_used_month": 1000000000,
+      "traffic_used_total": 1000000000,
+      "status": "exhausted"
+    }
+  },
+  "wallet": {
+    "balance": 12.5,
+    "currency": "USD"
+  },
+  "as_of": "2026-12-30T12:00:00.000Z"
+}
+```
+
+Продукты в `products`: `residential` (резидентские), `mobile` (мобильные) и `server_dynamic` (датацентровые).
+
+#### Поля продукта
+
+| Поле                   | Тип      | Описание                                       |
+| ---------------------- | -------- | ---------------------------------------------- |
+| `traffic_remaining`    | `number` | Остаток трафика в байтах                       |
+| `traffic_remaining_gb` | `number` | Остаток трафика в GB, округлён до сотых        |
+| `traffic_total`        | `number` | Общий объём трафика в байтах                   |
+| `traffic_total_gb`     | `number` | Общий объём трафика в GB, округлён до сотых    |
+| `traffic_used_day`     | `number` | Расход за день в байтах                        |
+| `traffic_used_7d`      | `number` | Расход за 7 дней в байтах                      |
+| `traffic_used_month`   | `number` | Расход за месяц в байтах                       |
+| `traffic_used_total`   | `number` | Расход за всё время в байтах                   |
+| `status`               | `string` | Состояние остатка: `ok`, `low` или `exhausted` |
+
+#### Статусы
+
+| Статус      | Описание                              |
+| ----------- | ------------------------------------- |
+| `ok`        | Трафика достаточно                    |
+| `low`       | Осталось 20% общего объёма или меньше |
+| `exhausted` | Трафик закончился                     |
+
+#### Остальные поля
+
+| Поле              | Тип      | Описание                 |
+| ----------------- | -------- | ------------------------ |
+| `wallet.balance`  | `number` | Денежный баланс аккаунта |
+| `wallet.currency` | `string` | Валюта баланса: `USD`    |
+| `as_of`           | `string` | Время ответа в UTC       |
+
+#### Важно
+
+* Расход попадает в остаток с задержкой в несколько минут.
+* Лимит: 100 запросов в минуту на один API-ключ. При превышении API отвечает HTTP 429.
+* Сабаккаунты в ответ не входят. Их остатки возвращает `POST /list-sub-accounts` (раздел B.2).
+
 ***
 
 ## B. Управление сабаккаунтами
